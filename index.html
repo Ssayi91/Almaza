@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Almaza Restaurant POS System // Scope & Approval</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- jsPDF for Client-Side PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  
+  <style>
+    /* Core Variables & Strict Reset */
+    :root {
+      --color-deep: #0a0f0c;
+      --color-slate: #111a14;
+      --color-ink: #EBE3D8;
+      --color-muted: #7c8a80;
+      --color-taupe: #92827B;
+      --color-accent: #22c55e;
+      --font-sans: 'Montserrat', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important; /* STRICT ENFORCEMENT: NO ROUNDED CORNERS */
+    }
+
+    body {
+      background: var(--color-deep);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .pos-editorial {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      background: var(--color-deep);
+      color: var(--color-ink);
+      overflow-x: hidden;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hero Section */
+    .editorial-hero {
+      padding: 8rem 2rem 6rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      border-bottom: 1px solid rgba(235, 227, 216, 0.1);
+    }
+
+    .hero-meta {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .meta-line {
+      width: 40px;
+      height: 1px;
+      background: var(--color-accent);
+    }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+    }
+
+    .title-block { display: block; }
+    .title-accent { color: var(--color-accent); }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--color-muted);
+      max-width: 500px;
+      line-height: 1.6;
+    }
+
+    /* Editorial Blocks (Color Blocking) */
+    .editorial-block {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .block-slate {
+      background: var(--color-slate);
+      max-width: 100%;
+      padding-left: calc((100% - 1200px) / 2 + 2rem);
+      padding-right: calc((100% - 1200px) / 2 + 2rem);
+    }
+
+    .block-accent {
+      background: var(--color-accent);
+      color: var(--color-deep);
+      max-width: 100%;
+      padding-left: calc((100% - 1200px) / 2 + 2rem);
+      padding-right: calc((100% - 1200px) / 2 + 2rem);
+    }
+
+    .block-label {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--color-taupe);
+      margin-bottom: 4rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid currentColor;
+      display: inline-block;
+    }
+
+    .block-accent .block-label {
+      color: var(--color-deep);
+      border-bottom-color: var(--color-deep);
+    }
+
+    /* Manifesto Items (The Features) */
+    .manifesto-item {
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      gap: 3rem;
+      padding: 3rem 0;
+      border-top: 1px solid rgba(235, 227, 216, 0.15);
+      transition: transform 0.4s ease;
+    }
+
+    .manifesto-item:last-child {
+      border-bottom: 1px solid rgba(235, 227, 216, 0.15);
+    }
+
+    .manifesto-item:hover {
+      transform: translateX(10px);
+    }
+
+    .manifesto-item-dark {
+      border-top-color: rgba(58, 58, 58, 0.3);
+    }
+    .manifesto-item-dark:last-child {
+      border-bottom-color: rgba(58, 58, 58, 0.3);
+    }
+
+    /* Massive Outlined Typography for Numbers */
+    .item-index {
+      font-size: clamp(4rem, 8vw, 7rem);
+      font-weight: 900;
+      line-height: 0.8;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--color-accent);
+      transition: all 0.4s ease;
+    }
+
+    .manifesto-item:hover .item-index {
+      color: var(--color-accent);
+      -webkit-text-stroke: 0;
+    }
+
+    .manifesto-item-dark .item-index {
+      -webkit-text-stroke-color: var(--color-deep);
+    }
+
+    .manifesto-item-dark:hover .item-index {
+      color: var(--color-deep);
+    }
+
+    .item-body h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .item-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem 3rem;
+    }
+
+    .item-cols ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .item-cols ul li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--color-muted);
+    }
+
+    .block-accent .item-cols ul li {
+      color: rgba(58, 58, 58, 0.8);
+    }
+
+    .item-cols ul li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 8px;
+      height: 2px;
+      background: var(--color-accent);
+    }
+
+    .block-accent .item-cols ul li::before {
+      background: var(--color-deep);
+    }
+
+    .item-cols ul li em {
+      color: var(--color-ink);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .block-accent .item-cols ul li em {
+      color: var(--color-deep);
+    }
+
+    /* Approval Contract (The Heavy Hitter) */
+    .approval-contract {
+      margin-top: 5rem;
+      padding-top: 4rem;
+      border-top: 2px solid var(--color-deep);
+    }
+
+    .contract-title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+
+    .contract-sub {
+      font-size: 1rem;
+      line-height: 1.6;
+      max-width: 600px;
+      margin-bottom: 3rem;
+      color: rgba(58, 58, 58, 0.8);
+    }
+
+    .approval-form-clean {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      max-width: 800px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-field label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--color-deep);
+    }
+
+    .form-field input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--color-deep);
+      padding: 0.75rem 0;
+      color: var(--color-deep);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 500;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-field input:focus {
+      outline: none;
+      border-bottom-width: 4px;
+    }
+
+    .form-field input::placeholder {
+      color: rgba(58, 58, 58, 0.4);
+    }
+
+    .submit-btn-clean {
+      background: var(--color-deep);
+      color: var(--color-accent);
+      border: none;
+      padding: 1.25rem 2.5rem;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      align-self: flex-start;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .submit-btn-clean:hover {
+      background: var(--color-ink);
+      color: var(--color-deep);
+      transform: translateY(-2px);
+    }
+
+    .loader-clean {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-bottom-color: transparent;
+      display: inline-block;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-message {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      min-height: 1.2rem;
+    }
+
+    .form-message.success { color: #2C2C2C; }
+    .form-message.error { color: #8B0000; }
+
+    @media (max-width: 768px) {
+      .manifesto-item {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .item-cols {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .editorial-hero { padding: 4rem 1.5rem 3rem; }
+      .editorial-block { padding: 4rem 1.5rem; }
+      .block-slate, .block-accent {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<section class="pos-editorial">
+  <!-- HERO SECTION -->
+  <div class="editorial-hero">
+    <div class="hero-meta reveal">DOCUMENT REF // 001 <span class="meta-line"></span> SONNY SAYI SOLUTIONS</div>
+    <h1 class="hero-title reveal">
+      <span class="title-block">RESTAURANT</span>
+      <span class="title-block title-accent">POS SYSTEM.</span>
+    </h1>
+    <p class="hero-sub reveal">Proposed Features & Functional Scope. Engineered for operational clarity.</p>
+  </div>
+
+  <!-- BLOCK 1: DARK SLATE -->
+  <div class="editorial-block block-slate">
+    <div class="block-label reveal">SECTION 01 // CORE OPERATIONS</div>
+    
+    <article class="manifesto-item reveal">
+      <div class="item-index">02</div>
+      <div class="item-body">
+        <h3>Sales & Order Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Create, modify, and finalise customer orders (dine-in/takeaway).</li>
+            <li>Automatic total calculation and authorised discount application.</li>
+          </ul>
+          <ul>
+            <li>Table number assignment and special instruction logging.</li>
+            <li>Save/retrieve pending orders and handle authorised cancellations.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">03</div>
+      <div class="item-body">
+        <h3>Cashier & Employee Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Role-based accounts (Admin, Manager, Cashier, Waiter).</li>
+            <li>Individual login credentials and access permissions.</li>
+          </ul>
+          <ul>
+            <li>Automatic transaction tracking by cashier and "Served By" employee.</li>
+            <li>Dedicated sales and activity reports per employee.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">04</div>
+      <div class="item-body">
+        <h3>Payment Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Support for Cash, M-Pesa, and Card payments.</li>
+            <li>Split payments and M-Pesa transaction reference logging.</li>
+          </ul>
+          <ul>
+            <li>Automatic cash change calculation and payment status tracking.</li>
+            <li><em>Automated M-Pesa API verification is a separate enhancement.</em></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">05</div>
+      <div class="item-body">
+        <h3>Receipt & Ticket Printing</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Customer receipts: Business details, transaction #, date/time, items, totals.</li>
+            <li>Payment method, Cashier, and Served By employee details.</li>
+          </ul>
+          <ul>
+            <li>Distinct kitchen order tickets for the thermal printer.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- BLOCK 2: DEEP CHARCOAL -->
+  <div class="editorial-block block-deep">
+    <div class="block-label reveal">SECTION 02 // INVENTORY & ANALYTICS</div>
+    
+    <article class="manifesto-item reveal">
+      <div class="item-index">06</div>
+      <div class="item-body">
+        <h3>Cash Drawer & Shift Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Record opening cash float and track all cash transactions.</li>
+            <li>Log authorised withdrawals/expenses.</li>
+          </ul>
+          <ul>
+            <li>Calculate expected vs. actual closing cash, identifying shortages.</li>
+            <li>Generate shift reconciliation reports and close shifts securely.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">07</div>
+      <div class="item-body">
+        <h3>Menu & Product Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Add, edit, activate, or deactivate menu items and categories.</li>
+            <li>Set/update selling prices and configure product variations.</li>
+          </ul>
+          <ul>
+            <li>Mark products as temporarily unavailable in real-time.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">08</div>
+      <div class="item-body">
+        <h3>Stock & Inventory Management</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Register stock items, record purchase quantities, units, and costs.</li>
+            <li>View current balances, perform physical counts, and log adjustments.</li>
+          </ul>
+          <ul>
+            <li>Record wastage/damaged stock and set minimum stock alerts.</li>
+            <li><em>Bulk ingredients managed via periodic counts.</em></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="manifesto-item reveal">
+      <div class="item-index">09</div>
+      <div class="item-body">
+        <h3>Reports & Business Monitoring</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Daily, weekly, and monthly sales reports (by item, category, staff).</li>
+            <li>Payment method breakdown, discount/cancellation records.</li>
+          </ul>
+          <ul>
+            <li>Cashier shift reconciliation and stock movement history.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- BLOCK 3: BURNT ORANGE (THE DOPAMINE HIT) -->
+  <div class="editorial-block block-accent">
+    <div class="block-label reveal">SECTION 03 // SECURITY & EXECUTION</div>
+
+    <article class="manifesto-item manifesto-item-dark reveal">
+      <div class="item-index">10</div>
+      <div class="item-body">
+        <h3>Security & User Permissions</h3>
+        <div class="item-cols">
+          <ul>
+            <li>Secure login with strict role-based access controls.</li>
+            <li>Authorisation required for discounts, cancellations, and refunds.</li>
+          </ul>
+          <ul>
+            <li>Comprehensive transaction activity logs.</li>
+            <li>Database backup and restoration arrangements.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <div class="approval-contract reveal">
+      <h2 class="contract-title">CLIENT APPROVAL</h2>
+      <p class="contract-sub">This document outlines the proposed functionality. Please review and confirm if it reflects your operational requirements. Any changes must be communicated before development is finalised.</p>
+      
+      <form id="approvalForm" class="approval-form-clean">
+        <div class="form-field">
+          <label for="businessName">Restaurant / Business Name</label>
+          <input type="text" id="businessName" name="businessName" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="approvedBy">Approved By (Full Name)</label>
+            <input type="text" id="approvedBy" name="approvedBy" required>
+          </div>
+          <div class="form-field">
+            <label for="position">Position</label>
+            <input type="text" id="position" name="position" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="signature">Digital Signature</label>
+            <input type="text" id="signature" name="signature" required placeholder="Type full name">
+          </div>
+          <div class="form-field">
+            <label for="approvalDate">Date</label>
+            <input type="date" id="approvalDate" name="approvalDate" required>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn-clean" id="submitBtn">
+          <span id="btnText">Execute Approval</span>
+          <span id="btnLoader" class="loader-clean" style="display: none;"></span>
+        </button>
+        
+        <p id="formMessage" class="form-message"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 1. Scroll Reveal Animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // 2. Form Submission: Generate PDF & Open WhatsApp
+  document.getElementById('approvalForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnLoader = document.getElementById('btnLoader');
+    const formMessage = document.getElementById('formMessage');
+
+    // UI Loading State
+    submitBtn.disabled = true;
+    btnText.textContent = "Generating...";
+    btnLoader.style.display = "inline-block";
+    formMessage.textContent = "";
+
+    // Extract Data
+    const businessName = document.getElementById('businessName').value;
+    const approvedBy = document.getElementById('approvedBy').value;
+    const position = document.getElementById('position').value;
+    const signature = document.getElementById('signature').value;
+    const approvalDate = document.getElementById('approvalDate').value;
+
+    try {
+      // Initialize jsPDF
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      // PDF Styling & Layout
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.text("SONNY SAYI SOLUTIONS", 20, 25);
+      
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(100);
+      doc.text("Nairobi, Kenya | info@sonnysayisolutions.co.ke", 20, 32);
+
+      // Divider
+      doc.setDrawColor(251, 128, 6); // Burnt Orange
+      doc.setLineWidth(0.5);
+      doc.line(20, 37, 190, 37);
+
+      // Title
+      doc.setTextColor(0);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("RESTAURANT POS SYSTEM", 20, 50);
+      doc.setFontSize(12);
+      doc.text("SCOPE & FUNCTIONALITY APPROVAL", 20, 58);
+
+      // Details
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      
+      let y = 80;
+      const addField = (label, value) => {
+        doc.setFont("helvetica", "bold");
+        doc.text(label, 20, y);
+        doc.setFont("helvetica", "normal");
+        doc.text(value, 70, y);
+        y += 12;
+      };
+
+      addField("Business Name:", businessName);
+      addField("Approved By:", approvedBy);
+      addField("Position:", position);
+      addField("Digital Signature:", signature);
+      addField("Date:", approvalDate);
+
+      // Footer Note
+      doc.setFontSize(9);
+      doc.setTextColor(120);
+      doc.text("By signing above, the client confirms that the proposed features reflect their operational requirements.", 20, y + 20);
+      doc.text("Any additional requirements must be communicated before development is finalised.", 20, y + 26);
+      
+      doc.text(`Generated on ${new Date().toLocaleString()}`, 20, 280);
+
+      // Save PDF
+      const fileName = `POS_Approval_${businessName.replace(/\s+/g, '_')}.pdf`;
+      doc.save(fileName);
+
+      // 3. Open WhatsApp
+      // Your WhatsApp Number: +254 736 194051 (Formatted without + or spaces for URL)
+      const whatsappNumber = "254736194051"; 
+      
+      const whatsappMessage = `Hi Sonny Sayi Solutions,%0A%0AI have approved the Restaurant POS System scope.%0A%0ABusiness: ${businessName}%0AApproved By: ${approvedBy} (${position})%0ADate: ${approvalDate}%0A%0AI have downloaded the official PDF and will attach it to this chat now.`;
+      
+      const whatsappURL = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+      
+      // Open WhatsApp in a new tab
+      window.open(whatsappURL, '_blank');
+
+      // Success UI
+      formMessage.textContent = "Approval executed. PDF downloaded & WhatsApp opened.";
+      formMessage.className = "form-message success";
+      document.getElementById('approvalForm').reset();
+
+    } catch (error) {
+      console.error("Error generating PDF: ", error);
+      formMessage.textContent = "Failed to generate approval document.";
+      formMessage.className = "form-message error";
+    } finally {
+      submitBtn.disabled = false;
+      btnText.textContent = "Execute Approval";
+      btnLoader.style.display = "none";
+    }
+  });
+
+  // Set default date to today
+  document.getElementById('approvalDate').valueAsDate = new Date();
+</script>
+
+</body>
+</html>
